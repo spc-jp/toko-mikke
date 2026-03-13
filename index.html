@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投稿みっけ｜撮るだけ・書くだけでSNS完成</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0179E8;
+  --primary-dark: #005BB5;
+  --primary-light: #E8F3FF;
+  --accent: #FF6B00;
+  --success: #16A34A;
+  --text: #1A1A2E;
+  --muted: #6B7280;
+  --border: #E2E8F0;
+  --bg: #F8FAFC;
+  --white: #FFFFFF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ヘッダー */
+header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.logo-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.logo-text span { color: var(--primary); }
+
+.header-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* メイン */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 16px 80px;
+}
+
+.catch {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.catch h1 {
+  font-size: clamp(20px, 4vw, 28px);
+  font-weight: 900;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+
+.catch p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* 入力モード切替 */
+.mode-switch {
+  display: flex;
+  background: var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 20px;
+  gap: 4px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mode-btn.active {
+  background: var(--white);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* カード共通 */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.card-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 12px;
+}
+
+/* 写真アップロード */
+.photo-mode { display: block; }
+.text-mode { display: none; }
+
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.drop-icon { font-size: 44px; margin-bottom: 10px; }
+.drop-text { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.drop-sub { font-size: 12px; color: var(--muted); }
+.drop-sub span { color: var(--primary); font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+#fileInput { display: none; }
+
+.preview-wrap {
+  display: none;
+  position: relative;
+  margin-top: 12px;
+}
+
+.preview-wrap img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.preview-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.65);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* テキスト入力 */
+.text-input-area {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.7;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+.text-input-area:focus { border-color: var(--primary); }
+
+.text-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* 業種・トーン */
+.option-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.option-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.option-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.option-select:focus { border-color: var(--primary); }
+
+/* SNS選択 */
+.sns-check-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.sns-check {
+  position: relative;
+}
+
+.sns-check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sns-check label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.sns-check input:checked + label {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.sns-emoji { font-size: 20px; }
+
+/* 追加情報 */
+.extra-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.extra-input:focus { border-color: var(--primary); }
+
+/* 生成ボタン */
+.btn-generate {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: var(--white);
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+
+.btn-generate:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(1,121,232,0.35);
+}
+
+.btn-generate:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ローディング */
+.loading-card {
+  display: none;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 48px 24px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--primary-light);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-msg {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.loading-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 結果 */
+.result-card {
+  display: none;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+
+.result-header {
+  background: linear-gradient(135deg, var(--primary-light), #D1E8FF);
+  padding: 20px 24px 0;
+}
+
+.result-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+/* タブ */
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tab-btn.active {
+  background: var(--white);
+  color: var(--primary);
+}
+
+/* タブコンテンツ */
+.tab-content { display: none; padding: 24px; }
+.tab-content.active { display: block; }
+
+/* SNS結果カード */
+.sns-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sns-result-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sns-result-header {
+  padding: 10px 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sns-result-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-result-text {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.sns-result-footer {
+  padding: 6px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.char-count {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.char-warn { color: var(--accent); }
+
+/* ハッシュタグ */
+.hashtag-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.hashtag-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.hashtag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hashtag-tag {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+
+.hashtag-tag:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.hashtag-tag.copied {
+  background: var(--success);
+  color: var(--white);
+}
+
+/* Webコンテンツ */
+.web-section { margin-bottom: 16px; }
+
+.web-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.web-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.web-content-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.web-content-actions {
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.web-content-text {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* コピーボタン */
+.copy-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+}
+
+.copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+.copy-btn.copied { background: var(--success); border-color: var(--success); color: var(--white); }
+
+/* アクションバー */
+.action-bar {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-act {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-act-primary { background: var(--primary); color: var(--white); }
+.btn-act-primary:hover { background: var(--primary-dark); }
+.btn-act-outline { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+.btn-act-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .option-row { grid-template-columns: 1fr; }
+  .sns-check-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📱</div>
+    <div class="logo-text">投稿<span>みっけ</span></div>
+  </div>
+  <div class="header-badge">AI POWERED</div>
+</header>
+
+<main>
+
+  <div class="catch">
+    <h1>撮るだけ・書くだけで<br>SNS投稿が完成する</h1>
+    <p>写真1枚 or 一言メモを入力するだけで<br>X・Instagram・LINE・Facebookの投稿文を同時に自動生成</p>
+  </div>
+
+  <!-- 入力カード -->
+  <div class="card" id="inputCard">
+
+    <!-- モード切替 -->
+    <div class="card-label">STEP 1｜入力方法を選ぶ</div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modePhotoBtn" onclick="switchMode('photo')">
+        📷 写真を使う
+      </button>
+      <button class="mode-btn" id="modeTextBtn" onclick="switchMode('text')">
+        ✏️ テキストを入力
+      </button>
+      <button class="mode-btn" id="modeBothBtn" onclick="switchMode('both')">
+        📷✏️ 両方使う
+      </button>
+    </div>
+
+    <!-- 写真モード -->
+    <div id="photoSection" class="photo-mode">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">📷</div>
+        <div class="drop-text">写真をここにドラッグ、またはタップして選択</div>
+        <div class="drop-sub" style="margin-top:6px;">JPG・PNG・WEBP / 最大5MB</div>
+        <div class="drop-sub" style="margin-top:4px;"><span onclick="document.getElementById('fileInput').click()">ファイルを選択する</span></div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" src="" alt="プレビュー">
+        <button class="preview-remove" onclick="removeImage()">✕</button>
+      </div>
+    </div>
+
+    <!-- テキストモード -->
+    <div id="textSection" class="text-mode">
+      <textarea
+        class="text-input-area"
+        id="textInput"
+        placeholder="例：今日のランチ新メニュー「季節の野菜カレー」が登場しました！スパイスが絶妙で大好評です。ランチ11:00〜14:00、税込980円。"
+        oninput="checkReady()"
+      ></textarea>
+      <div class="text-hint">
+        投稿したい内容を自由に入力してください。<br>
+        商品名・価格・場所・イベント情報・お知らせなど、断片的でもOKです。
+      </div>
+    </div>
+
+  </div>
+
+  <!-- オプション -->
+  <div class="card">
+    <div class="card-label">STEP 2｜投稿の設定</div>
+
+    <div class="option-row" style="margin-bottom:16px;">
+      <div class="option-group">
+        <label>業種</label>
+        <select class="option-select" id="genreSelect">
+          <option value="">選択してください</option>
+          <option value="飲食・カフェ">🍽️ 飲食・カフェ</option>
+          <option value="美容・サロン">💄 美容・サロン</option>
+          <option value="小売・物販">🛍️ 小売・物販</option>
+          <option value="イベント・教室">🎪 イベント・教室</option>
+          <option value="医療・整体">🏥 医療・整体</option>
+          <option value="不動産・工務店">🏠 不動産・工務店</option>
+          <option value="製造・B2B">🏭 製造・B2B</option>
+          <option value="その他">📋 その他</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label>投稿のトーン</label>
+        <select class="option-select" id="toneSelect">
+          <option value="親しみやすくカジュアル">😊 カジュアル・親しみやすい</option>
+          <option value="プロフェッショナルで信頼感のある">💼 プロフェッショナル</option>
+          <option value="元気でポジティブな">🔥 元気・ポジティブ</option>
+          <option value="落ち着いた丁寧な">🌿 落ち着いた・丁寧</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">投稿するSNSを選ぶ</label>
+      <div class="sns-check-grid">
+        <div class="sns-check">
+          <input type="checkbox" id="chk-twitter" checked>
+          <label for="chk-twitter">
+            <span class="sns-emoji">𝕏</span>X / Twitter
+          </label>
+        </div>
+        <div class="sns-check">
+          <input type="checkbox" id="chk-instagram" checked>
+          <label for="chk-instagram">
+            <span class="sns-emoji">📸</span>Instagram
+          </label>
+        </div>
+        <div class="sns-check">
+          <input type="checkbox" id="chk-line" checked>
+          <label for="chk-line">
+            <span class="sns-emoji">💬</span>LINE公式
+          </label>
+        </div>
+        <div class="sns-check">
+          <input type="checkbox" id="chk-facebook" checked>
+          <label for="chk-facebook">
+            <span class="sns-emoji">📘</span>Facebook
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">追加情報（任意）</label>
+      <input
+        type="text"
+        class="extra-input"
+        id="extraInput"
+        placeholder="例：期間限定・今週末まで・営業時間11〜18時・場所は渋谷"
+      >
+    </div>
+  </div>
+
+  <!-- 生成ボタン -->
+  <button class="btn-generate" id="generateBtn" onclick="generate()" disabled>
+    ✨ SNS投稿文を一括生成する
+  </button>
+
+  <!-- ローディング -->
+  <div class="loading-card" id="loadingCard">
+    <div class="spinner"></div>
+    <div class="loading-msg">AIが投稿文を生成中...</div>
+    <div class="loading-sub">各SNSに最適化した文章を作成しています</div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="result-title">✅ 投稿文の生成が完了しました</div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('sns', this)">📱 SNS投稿文</button>
+        <button class="tab-btn" onclick="switchTab('hashtag', this)">🏷️ ハッシュタグ</button>
+        <button class="tab-btn" onclick="switchTab('web', this)">🌐 Web更新用</button>
+      </div>
+    </div>
+
+    <!-- SNSタブ -->
+    <div class="tab-content active" id="tab-sns">
+      <div class="sns-result-list" id="snsResultList"></div>
+    </div>
+
+    <!-- ハッシュタグタブ -->
+    <div class="tab-content" id="tab-hashtag">
+      <div class="hashtag-box">
+        <div class="hashtag-title">RECOMMENDED HASHTAGS — タップでコピー</div>
+        <div class="hashtag-cloud" id="hashtagCloud"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+        ハッシュタグをタップすると個別にコピーできます。
+        Instagram・X投稿文の末尾にまとめて貼り付けてください。
+      </div>
+    </div>
+
+    <!-- Webタブ -->
+    <div class="tab-content" id="tab-web">
+      <div class="web-section">
+        <div class="web-section-label">お知らせ本文</div>
+        <div class="web-content-box">
+          <div class="web-content-actions">
+            <button class="copy-btn" onclick="copyById('webNews', this)">コピー</button>
+          </div>
+          <div class="web-content-text" id="webNews"></div>
+        </div>
+      </div>
+      <div class="web-section">
+        <div class="web-section-label">ブログ・コラム用文章</div>
+        <div class="web-content-box">
+          <div class="web-content-actions">
+            <button class="copy-btn" onclick="copyById('webBlog', this)">コピー</button>
+          </div>
+          <div class="web-content-text" id="webBlog"></div>
+        </div>
+      </div>
+      <div class="web-section">
+        <div class="web-section-label">メールマガジン・LINE配信用</div>
+        <div class="web-content-box">
+          <div class="web-content-actions">
+            <button class="copy-btn" onclick="copyById('webMail', this)">コピー</button>
+          </div>
+          <div class="web-content-text" id="webMail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-act btn-act-primary" onclick="downloadAll()">📥 全文テキストを保存</button>
+      <button class="btn-act btn-act-outline" onclick="resetAll()">🔄 もう一度生成する</button>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    投稿みっけ は Smile Plus Consulting が提供するAIコンテンツ生成ツールです<br>
+    生成されたコンテンツは必ずご確認のうえご利用ください
+  </div>
+
+</main>
+
+<script>
+const WORKER_URL = 'https://site-shindan-api.yymmatsu.workers.dev';
+
+let currentMode = 'photo';
+let imageBase64 = '';
+let lastResult = null;
+
+// モード切替
+function switchMode(mode) {
+  currentMode = mode;
+  ['photo', 'text', 'both'].forEach(m => {
+    document.getElementById('mode' + m.charAt(0).toUpperCase() + m.slice(1) + 'Btn').classList.remove('active');
+  });
+  document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1) + 'Btn').classList.add('active');
+
+  const photoSection = document.getElementById('photoSection');
+  const textSection = document.getElementById('textSection');
+
+  if (mode === 'photo') {
+    photoSection.style.display = 'block';
+    textSection.style.display = 'none';
+  } else if (mode === 'text') {
+    photoSection.style.display = 'none';
+    textSection.style.display = 'block';
+  } else {
+    photoSection.style.display = 'block';
+    textSection.style.display = 'block';
+  }
+  checkReady();
+}
+
+// ドラッグ&ドロップ
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImage(file);
+});
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) loadImage(e.target.files[0]);
+});
+
+function loadImage(file) {
+  if (file.size > 5 * 1024 * 1024) { alert('5MB以内の画像をご利用ください'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    imageBase64 = e.target.result;
+    document.getElementById('previewImg').src = imageBase64;
+    document.getElementById('previewWrap').style.display = 'block';
+    dropZone.style.display = 'none';
+    checkReady();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  imageBase64 = '';
+  document.getElementById('previewImg').src = '';
+  document.getElementById('previewWrap').style.display = 'none';
+  dropZone.style.display = 'block';
+  fileInput.value = '';
+  checkReady();
+}
+
+function checkReady() {
+  const hasPhoto = imageBase64 !== '';
+  const hasText = document.getElementById('textInput').value.trim() !== '';
+  let ready = false;
+  if (currentMode === 'photo') ready = hasPhoto;
+  else if (currentMode === 'text') ready = hasText;
+  else ready = hasPhoto || hasText;
+  document.getElementById('generateBtn').disabled = !ready;
+}
+
+// タブ切替
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// コピー
+function copyById(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = '✅ コピー完了';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅コピー';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyHashtag(tag, el) {
+  navigator.clipboard.writeText(tag).then(() => {
+    el.classList.add('copied');
+    setTimeout(() => el.classList.remove('copied'), 1500);
+  });
+}
+
+// 生成
+async function generate() {
+  const genre = document.getElementById('genreSelect').value;
+  const tone = document.getElementById('toneSelect').value;
+  const extra = document.getElementById('extraInput').value;
+  const textInput = document.getElementById('textInput').value.trim();
+
+  const useSNS = {
+    twitter: document.getElementById('chk-twitter').checked,
+    instagram: document.getElementById('chk-instagram').checked,
+    line: document.getElementById('chk-line').checked,
+    facebook: document.getElementById('chk-facebook').checked,
+  };
+
+  document.getElementById('inputCard').style.display = 'none';
+  document.getElementById('loadingCard').style.display = 'block';
+  document.getElementById('resultCard').style.display = 'none';
+
+  const snsTargets = Object.entries(useSNS).filter(([,v]) => v).map(([k]) => k).join('・');
+
+  const prompt = `
+あなたはSNSマーケティングの専門家です。
+以下の情報をもとに、各SNSに最適化した投稿コンテンツをJSON形式で生成してください。
+
+${genre ? `業種：${genre}` : ''}
+トーン：${tone}
+投稿対象SNS：${snsTargets}
+${extra ? `追加情報：${extra}` : ''}
+${textInput ? `テキスト情報：${textInput}` : '（写真の内容から判断してください）'}
+
+以下のJSON形式のみで回答してください。余分なテキスト不要。
+
+{
+  "sns": {
+    "twitter": "${useSNS.twitter ? 'X/Twitter用（140文字以内、ハッシュタグ含まない本文のみ）' : 'null'}",
+    "instagram": "${useSNS.instagram ? 'Instagram用（200文字程度、改行あり、絵文字あり、ハッシュタグ含まない）' : 'null'}",
+    "line": "${useSNS.line ? 'LINE公式用（150文字、絵文字あり、親しみやすい）' : 'null'}",
+    "facebook": "${useSNS.facebook ? 'Facebook用（200文字程度、丁寧なビジネストーン）' : 'null'}"
+  },
+  "hashtags": ["ハッシュタグ1（#なし）", "ハッシュタグ2", "ハッシュタグ3", "ハッシュタグ4", "ハッシュタグ5", "ハッシュタグ6", "ハッシュタグ7", "ハッシュタグ8"],
+  "web": {
+    "news": "Webサイトのお知らせ欄用テキスト（150文字程度）",
+    "blog": "ブログ・コラム用文章（300文字程度、見出しと本文）",
+    "mail": "メルマガ・LINE配信用（200文字程度、件名と本文）"
+  }
+}
+`;
+
+  try {
+    const msgContent = [];
+
+    if (imageBase64 && (currentMode === 'photo' || currentMode === 'both')) {
+      const base64Data = imageBase64.split(',')[1];
+      const mediaType = imageBase64.split(';')[0].split(':')[1];
+      msgContent.push({
+        type: 'image',
+        source: { type: 'base64', media_type: mediaType, data: base64Data }
+      });
+    }
+
+    msgContent.push({ type: 'text', text: prompt });
+
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: msgContent }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content.map(b => b.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+
+    lastResult = result;
+    document.getElementById('loadingCard').style.display = 'none';
+    renderResult(result, useSNS);
+
+  } catch (e) {
+    document.getElementById('loadingCard').style.display = 'none';
+    document.getElementById('inputCard').style.display = 'block';
+    alert('エラーが発生しました。\n' + e.message);
+  }
+}
+
+function renderResult(r, useSNS) {
+  document.getElementById('resultCard').style.display = 'block';
+
+  // SNS
+  const snsMap = [
+    { key: 'twitter', icon: '𝕏', name: 'X / Twitter', limit: 140 },
+    { key: 'instagram', icon: '📸', name: 'Instagram', limit: 2200 },
+    { key: 'line', icon: '💬', name: 'LINE公式', limit: 500 },
+    { key: 'facebook', icon: '📘', name: 'Facebook', limit: 63206 },
+  ];
+
+  const list = document.getElementById('snsResultList');
+  list.innerHTML = '';
+
+  snsMap.forEach(s => {
+    if (!useSNS[s.key] || !r.sns[s.key] || r.sns[s.key] === 'null') return;
+    const text = r.sns[s.key];
+    const len = text.length;
+    const isWarn = s.key === 'twitter' && len > 130;
+    const id = 'sns-txt-' + s.key;
+
+    list.innerHTML += `
+      <div class="sns-result-item">
+        <div class="sns-result-header">
+          <div class="sns-result-name">${s.icon} ${s.name}</div>
+          <button class="copy-btn" onclick="copyById('${id}', this)">コピー</button>
+        </div>
+        <div class="sns-result-text" id="${id}">${text}</div>
+        <div class="sns-result-footer">
+          <span class="char-count ${isWarn ? 'char-warn' : ''}">${len}文字${isWarn ? ' ⚠️ 上限に近い' : ''}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  // ハッシュタグ
+  const cloud = document.getElementById('hashtagCloud');
+  cloud.innerHTML = '';
+  if (r.hashtags && r.hashtags.length) {
+    r.hashtags.forEach(tag => {
+      const fullTag = '#' + tag.replace(/^#/, '');
+      const el = document.createElement('span');
+      el.className = 'hashtag-tag';
+      el.textContent = fullTag;
+      el.onclick = () => copyHashtag(fullTag, el);
+      cloud.appendChild(el);
+    });
+  }
+
+  // Web
+  document.getElementById('webNews').textContent = r.web.news || '';
+  document.getElementById('webBlog').textContent = r.web.blog || '';
+  document.getElementById('webMail').textContent = r.web.mail || '';
+}
+
+function downloadAll() {
+  if (!lastResult) return;
+  const r = lastResult;
+  let txt = `■ 投稿みっけ 生成レポート\n`;
+  txt += `生成日時：${new Date().toLocaleString('ja-JP')}\n\n`;
+  txt += `━━━━ SNS投稿文 ━━━━\n\n`;
+  if (r.sns.twitter && r.sns.twitter !== 'null') txt += `【X / Twitter】\n${r.sns.twitter}\n\n`;
+  if (r.sns.instagram && r.sns.instagram !== 'null') txt += `【Instagram】\n${r.sns.instagram}\n\n`;
+  if (r.sns.line && r.sns.line !== 'null') txt += `【LINE公式】\n${r.sns.line}\n\n`;
+  if (r.sns.facebook && r.sns.facebook !== 'null') txt += `【Facebook】\n${r.sns.facebook}\n\n`;
+  txt += `━━━━ ハッシュタグ ━━━━\n`;
+  txt += r.hashtags.map(t => '#' + t.replace(/^#/, '')).join(' ') + '\n\n';
+  txt += `━━━━ Webコンテンツ ━━━━\n\n`;
+  txt += `【お知らせ本文】\n${r.web.news}\n\n`;
+  txt += `【ブログ・コラム】\n${r.web.blog}\n\n`;
+  txt += `【メルマガ・LINE配信】\n${r.web.mail}\n`;
+
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `投稿みっけ_${new Date().toLocaleDateString('ja-JP')}.txt`;
+  a.click();
+}
+
+function resetAll() {
+  lastResult = null;
+  imageBase64 = '';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('inputCard').style.display = 'block';
+  document.getElementById('previewWrap').style.display = 'none';
+  dropZone.style.display = 'block';
+  fileInput.value = '';
+  document.getElementById('textInput').value = '';
+  document.getElementById('generateBtn').disabled = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
